@@ -144,46 +144,43 @@ export function ChatPanel({ location, profile }: ChatPanelProps) {
           </div>
 
           {exchanges.length > 0 && (
-            <ol
-              role="log"
-              aria-live="polite"
-              aria-label="Conversation"
-              className="flex flex-col gap-3"
-            >
-              {exchanges.map((e, i) => (
-                <li key={i} className="flex flex-col gap-2">
-                  <p className="self-end rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground sm:max-w-[80%]">
-                    <span className="sr-only">You asked: </span>
-                    {e.question}
-                  </p>
-                  {e.reply && (
-                    <div
-                      className={cn(
-                        "flex flex-col gap-1.5 rounded-2xl rounded-bl-sm border px-3 py-2 text-sm sm:max-w-[85%]",
-                        e.reply.fallback ? "bg-muted" : "bg-card",
-                      )}
-                    >
-                      <p className="whitespace-pre-line">
-                        <span className="sr-only">Assistant: </span>
-                        {e.reply.text}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Live reading: AQI {e.reply.basedOn.aqi} (
-                        {categoryByKey(e.reply.basedOn.category).label}) at{" "}
-                        {e.reply.basedOn.station},{" "}
-                        {formatIst(e.reply.basedOn.updatedAt)} ·{" "}
-                        {e.reply.basedOn.source}
-                      </p>
-                    </div>
-                  )}
-                  {e.error && (
-                    <p className="rounded-2xl border border-destructive px-3 py-2 text-sm text-destructive">
-                      {e.error}
+            <div role="log" aria-live="polite" aria-label="Conversation">
+              <ol className="flex flex-col gap-3">
+                {exchanges.map((e, i) => (
+                  <li key={i} className="flex flex-col gap-2">
+                    <p className="self-end rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground sm:max-w-[80%]">
+                      <span className="sr-only">You asked: </span>
+                      {e.question}
                     </p>
-                  )}
-                </li>
-              ))}
-            </ol>
+                    {e.reply && (
+                      <div
+                        className={cn(
+                          "flex flex-col gap-1.5 rounded-2xl rounded-bl-sm border px-3 py-2 text-sm sm:max-w-[85%]",
+                          e.reply.fallback ? "bg-muted" : "bg-card",
+                        )}
+                      >
+                        <p className="whitespace-pre-line">
+                          <span className="sr-only">Assistant: </span>
+                          {e.reply.text}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Live reading: AQI {e.reply.basedOn.aqi} (
+                          {categoryByKey(e.reply.basedOn.category).label}) at{" "}
+                          {e.reply.basedOn.station},{" "}
+                          {formatIst(e.reply.basedOn.updatedAt)} ·{" "}
+                          {e.reply.basedOn.source}
+                        </p>
+                      </div>
+                    )}
+                    {e.error && (
+                      <p className="rounded-2xl border border-destructive px-3 py-2 text-sm text-destructive">
+                        {e.error}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
 
           <div role="status" aria-live="polite" className="text-sm">

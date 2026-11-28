@@ -136,56 +136,52 @@ export function AqiCard({ data }: { data: AqiSuccess }) {
 
       <CardFooter className="flex-col items-stretch gap-0 p-0">
         <dl className="grid w-full gap-3 p-4 text-sm">
-          <div className="flex items-start gap-2">
-            <Database className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <div>
-              <dt className="text-muted-foreground">Source</dt>
-              <dd className="flex flex-wrap items-center gap-2">
-                <a
-                  href={data.source.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="underline underline-offset-4"
-                >
-                  {data.source.name}
-                </a>
-                {data.source.isFallback && (
-                  <Badge variant="outline">Backup source</Badge>
-                )}
-              </dd>
-            </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="flex items-center gap-2 text-muted-foreground">
+              <Database className="size-4 shrink-0" aria-hidden="true" />
+              Source
+            </dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              <a
+                href={data.source.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline underline-offset-4"
+              >
+                {data.source.name}
+              </a>
+              {data.source.isFallback && (
+                <Badge variant="outline">Backup source</Badge>
+              )}
+            </dd>
           </div>
-          <div className="flex items-start gap-2">
-            <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <div>
-              <dt className="text-muted-foreground">Station</dt>
-              <dd>
-                {data.station.name}
-                {stationPlace && !data.station.name.includes(stationPlace)
-                  ? `, ${stationPlace}`
-                  : ""}{" "}
-                <span className="text-muted-foreground">
-                  ({data.station.distanceKm} km away)
-                </span>
-              </dd>
-            </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="flex items-center gap-2 text-muted-foreground">
+              <MapPin className="size-4 shrink-0" aria-hidden="true" />
+              Station
+            </dt>
+            <dd>
+              {data.station.name}
+              {stationPlace && !data.station.name.includes(stationPlace)
+                ? `, ${stationPlace}`
+                : ""}{" "}
+              <span className="text-muted-foreground">
+                ({data.station.distanceKm} km away)
+              </span>
+            </dd>
           </div>
-          <div className="flex items-start gap-2">
-            <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <div>
-              <dt className="text-muted-foreground">Updated at</dt>
-              <dd className="flex flex-wrap items-center gap-2">
-                <time dateTime={data.updatedAt}>
-                  {formatIst(data.updatedAt)}
-                </time>
-                <span className="text-muted-foreground">
-                  ({formatAge(data.ageMinutes)})
-                </span>
-                {data.isStale && (
-                  <Badge variant="destructive">Stale data</Badge>
-                )}
-              </dd>
-            </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="flex items-center gap-2 text-muted-foreground">
+              <Clock className="size-4 shrink-0" aria-hidden="true" />
+              Updated at
+            </dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              <time dateTime={data.updatedAt}>{formatIst(data.updatedAt)}</time>
+              <span className="text-muted-foreground">
+                ({formatAge(data.ageMinutes)})
+              </span>
+              {data.isStale && <Badge variant="destructive">Stale data</Badge>}
+            </dd>
           </div>
         </dl>
       </CardFooter>

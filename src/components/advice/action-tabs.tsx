@@ -58,7 +58,7 @@ export function ActionTabs({ actions }: { actions: ActionItem[] }) {
             <TabsTrigger key={area} value={area} className="px-2 text-sm">
               <Icon aria-hidden="true" />
               <span>{AREA_LABELS[area]}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs">
                 <span className="sr-only">, </span>({byArea(area).length})
                 <span className="sr-only"> cards</span>
               </span>
