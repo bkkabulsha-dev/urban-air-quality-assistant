@@ -158,6 +158,7 @@ npm test                 # unit tests only (Vitest)
 npx playwright install chromium   # once, before the first end-to-end run
 npm run test:e2e         # full journey on phone and desktop, with axe accessibility scans
 npm run build && npm run scan:secrets   # no API key in code, git history or browser bundle
+npm run test:live        # PRD section 11 acceptance tests on the live site (real data and AI)
 ```
 
 | Test suite                      | Covers                                                                                                           |
@@ -169,6 +170,7 @@ npm run build && npm run scan:secrets   # no API key in code, git history or bro
 | `src/app/api/routes.test.ts`    | All four routes: validation, size limits, rate limits, 503 without numbers, no key in responses                  |
 | `src/components/**/*.test.tsx`  | AQI card, advice tabs, checklist, day plan, chat, profile form                                                   |
 | `e2e/journey.spec.ts`           | Location → AQI card → profile → advice tabs → day plan → chat; error states; security headers; axe WCAG 2.2 AA   |
+| `e2e-live/prd.spec.ts`          | PRD tests T2, T3, T8, T9, T10 in a real browser on the deployed site, with live data and the real AI             |
 
 The end-to-end tests give the browser fixed `/api` answers so they are
 repeatable; live data is checked manually with the PRD acceptance tests

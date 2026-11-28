@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
     "test:e2e": "playwright test",
-    "scan:secrets": "node scripts/check-secrets.mjs"
+    "scan:secrets": "node scripts/check-secrets.mjs",
+    "test:live": "playwright test -c playwright.live.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
