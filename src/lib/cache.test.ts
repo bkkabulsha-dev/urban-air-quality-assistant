@@ -30,6 +30,11 @@ describe("server caching", () => {
 
   it("keeps the 15-minute AQI cache profile", async () => {
     const { default: config } = await import("../../next.config");
-    expect(config.cacheLife?.aqi).toMatchObject({ revalidate: 900 });
+    // Refresh after 15 min; never older than 20 min, even if a background
+    // refresh is lost on a serverless host.
+    expect(config.cacheLife?.aqi).toMatchObject({
+      revalidate: 900,
+      expire: 1200,
+    });
   });
 });

@@ -39,11 +39,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   cacheLife: {
-    // Live AQI: reuse a reading for 15 minutes, never serve one older than 1 hour.
+    // Live AQI: refresh a reading after 15 minutes. The hard limit is 20
+    // minutes because on serverless hosts (Vercel) the background refresh may
+    // not finish, and then an entry would otherwise live until it expires.
     aqi: {
       stale: 300,
       revalidate: 900,
-      expire: 3600,
+      expire: 1200,
     },
   },
   turbopack: {

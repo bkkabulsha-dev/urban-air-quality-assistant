@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -7,6 +9,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e-live",
+  // Outside the project: OneDrive locks files Playwright writes while running.
+  outputDir: join(tmpdir(), "urban-aqi-live-results"),
   timeout: 180_000,
   expect: { timeout: 90_000 },
   fullyParallel: false,
