@@ -4,7 +4,7 @@
  */
 import { LlmError, PROVIDER_NAMES, type LlmClient } from "../llm";
 import type { HouseholdProfile } from "../profile/schema";
-import { allowedNumbers, type AdviceFacts } from "./facts";
+import { allowedNumbers, placeNames, type AdviceFacts } from "./facts";
 import { findUngroundedNumbers } from "./guard";
 import { buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
 import { baselineVerdicts, rulesRecommendation, VERDICT_ADVICE } from "./rules";
@@ -60,6 +60,7 @@ async function attempt(
   llm: LlmClient,
   prompt: string,
   allowed: Set<number>,
+  places: string[],
 ): Promise<Recommendation> {
   const rec = await llm.generate({
     system: SYSTEM_PROMPT,
@@ -67,7 +68,7 @@ async function attempt(
     schema: recommendationSchema,
     temperature: 0.4,
   });
-  const bad = findUngroundedNumbers(rec, allowed);
+  const bad = findUngroundedNumbers(rec, allowed, places);
   if (bad.length > 0) {
     throw new LlmError(
       "bad-response",
@@ -84,6 +85,7 @@ export async function getRecommendation(
 ): Promise<AdviceResult> {
   const prompt = buildUserPrompt(facts, profile);
   const allowed = allowedNumbers(facts);
+  const places = placeNames(facts);
   const fallback = (reason: keyof typeof FALLBACK_MESSAGES): AdviceResult => ({
     source: "rules",
     reason,
@@ -99,7 +101,7 @@ export async function getRecommendation(
   });
 
   try {
-    return ai(await attempt(llm, prompt, allowed));
+    return ai(await attempt(llm, prompt, allowed, places));
   } catch (first) {
     if (!(first instanceof LlmError)) throw first;
     // Safe to log: LlmError messages never contain keys or prompt text.
@@ -113,7 +115,7 @@ export async function getRecommendation(
         ? `${prompt}\n\nYour previous reply was rejected: ${first.message}. Follow every rule and the JSON format exactly.`
         : prompt;
     try {
-      return ai(await attempt(llm, retryPrompt, allowed));
+      return ai(await attempt(llm, retryPrompt, allowed, places));
     } catch (second) {
       if (!(second instanceof LlmError)) throw second;
       console.warn(

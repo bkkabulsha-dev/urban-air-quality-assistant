@@ -2,7 +2,7 @@
  * Chat answers: one AI call, checked with Zod and the number guardrail,
  * one retry with feedback, then a friendly fallback message.
  */
-import { allowedNumbers, type AdviceFacts } from "../advice/facts";
+import { allowedNumbers, placeNames, type AdviceFacts } from "../advice/facts";
 import { ungroundedNumbersIn } from "../advice/guard";
 import { LlmError, type LlmClient } from "../llm";
 import type { HouseholdProfile } from "../profile/schema";
@@ -41,7 +41,7 @@ export async function answerQuestion(
       temperature: 0.3,
       maxOutputTokens: 2048,
     });
-    const bad = ungroundedNumbersIn(answer, allowed);
+    const bad = ungroundedNumbersIn(answer, allowed, placeNames(facts));
     if (bad.length > 0) {
       throw new LlmError(
         "bad-response",

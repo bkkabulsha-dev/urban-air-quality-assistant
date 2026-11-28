@@ -92,6 +92,27 @@ describe("number guardrail", () => {
     expect(ungroundedNumbersIn(text, allowed)).toEqual([]);
   });
 
+  it("ignores numbers that are part of the station or place name", () => {
+    // Live bug: "Sector-110, Noida" was read as an invented AQI of 110.
+    const places = ["Sector-110, Noida-UPPCB", "Sector 62, Noida"];
+    for (const text of [
+      "The AQI at the Sector-110, Noida-UPPCB station is 253.",
+      "Air quality near Sector 110 is Poor today.",
+      "Readings from sector110 show a Poor AQI level.",
+      "The index around Sector 62 is high.",
+    ]) {
+      expect(ungroundedNumbersIn(text, allowed, places), text).toEqual([]);
+    }
+    // A place prefix even when the name is not in the facts.
+    expect(
+      ungroundedNumbersIn("Air quality near Phase 2 is Poor.", allowed),
+    ).toEqual([]);
+    // A real invented AQI next to the station is still caught.
+    expect(
+      ungroundedNumbersIn("AQI at Sector-110 is 180.", allowed, places),
+    ).toEqual([180]);
+  });
+
   it("checks every text field of a recommendation", () => {
     const rec = aiReply({
       day_plan: {

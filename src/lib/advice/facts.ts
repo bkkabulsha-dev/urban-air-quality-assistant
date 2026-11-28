@@ -78,6 +78,11 @@ export function buildFacts(aqi: AqiSuccess, now: Date): AdviceFacts {
   };
 }
 
+/** Names in the facts that may contain digits, e.g. "Sector-110, Noida". */
+export function placeNames(facts: AdviceFacts): string[] {
+  return [facts.station, facts.location];
+}
+
 /** NAQI band edges may be quoted as definitions ("above 300 is Very Poor"). */
 const BAND_EDGES = AQI_CATEGORIES.flatMap((c) => [c.min, c.max]);
 
