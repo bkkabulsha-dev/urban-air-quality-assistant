@@ -1,4 +1,4 @@
-import { AirQualityPanel } from "@/components/aqi/air-quality-panel";
+import { HomeScreen } from "@/components/home-screen";
 
 export default function Home() {
   return (
@@ -13,7 +13,7 @@ export default function Home() {
         </p>
       </header>
 
-      <AirQualityPanel />
+      <HomeScreen />
 
       <footer className="text-xs text-muted-foreground">
         Air quality numbers come only from live official monitoring data (CPCB,
