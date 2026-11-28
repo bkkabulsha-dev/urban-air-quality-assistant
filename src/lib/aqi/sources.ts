@@ -32,7 +32,7 @@ function failure(error: unknown): { ok: false; reason: string } {
 }
 
 async function cachedCpcbStations(): Promise<Outcome<StationReading[]>> {
-  "use cache";
+  "use cache: remote";
   try {
     const apiKey = process.env.DATA_GOV_IN_API_KEY ?? "";
     const records = await fetchCpcbRecords({ apiKey });
@@ -48,7 +48,7 @@ async function cachedOpenAqStation(
   latitude: number,
   longitude: number,
 ): Promise<Outcome<StationReading | null>> {
-  "use cache";
+  "use cache: remote";
   try {
     const apiKey = process.env.OPENAQ_API_KEY ?? "";
     const value = await fetchNearestOpenAqStation(

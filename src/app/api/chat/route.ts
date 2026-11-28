@@ -12,6 +12,9 @@ import { createLlm } from "@/lib/llm";
 const limiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
 const MAX_BODY_BYTES = 16_000;
 
+// Room on Vercel for a slow CPCB reply plus one AI retry.
+export const maxDuration = 120;
+
 /**
  * POST /api/chat  { location: {latitude, longitude}, profile, messages }
  *

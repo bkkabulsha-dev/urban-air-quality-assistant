@@ -13,6 +13,9 @@ import {
 
 const limiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
 
+// CPCB can be slow on a cold cache (several pages of station data).
+export const maxDuration = 60;
+
 /**
  * GET /api/aqi?lat=28.61&lon=77.21[&label=New Delhi]  or  GET /api/aqi?city=Mumbai
  * Returns live AQI from the nearest station (CPCB, then OpenAQ), or an

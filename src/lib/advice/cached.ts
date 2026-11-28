@@ -18,7 +18,7 @@ export async function getCachedRecommendation(
   facts: AdviceFacts,
   profile: HouseholdProfile,
 ): Promise<AdviceResult> {
-  "use cache";
+  "use cache: remote";
   let result: AdviceResult;
   try {
     result = await getRecommendation(facts, profile, createLlm());

@@ -37,7 +37,7 @@ async function getJson(
 }
 
 async function cachedSearch(query: string): Promise<ResolvedLocation[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("days");
   const json = await getJson(
     "/search",
@@ -56,7 +56,7 @@ async function cachedReverse(
   latitude: number,
   longitude: number,
 ): Promise<string | null> {
-  "use cache";
+  "use cache: remote";
   cacheLife("days");
   const json = await getJson(
     "/reverse",
