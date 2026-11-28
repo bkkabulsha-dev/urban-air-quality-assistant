@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { profileSchema } from "@/lib/profile/schema";
+
 // Strip control characters and collapse spaces in free text.
 const cleanText = (max: number) =>
   z
@@ -42,3 +44,14 @@ export function readParams<K extends string>(
   }
   return out;
 }
+
+export const recommendRequestSchema = z.object({
+  location: z.object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    label: cleanText(120),
+  }),
+  profile: profileSchema,
+});
+
+export type RecommendRequest = z.infer<typeof recommendRequestSchema>;

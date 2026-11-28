@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { AdvicePanel } from "@/components/advice/advice-panel";
 import { AirQualityPanel } from "@/components/aqi/air-quality-panel";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { ProfileSummary } from "@/components/profile/profile-summary";
 import { SampleProfiles } from "@/components/profile/sample-profiles";
 import { Button } from "@/components/ui/button";
 import { useAirQuality } from "@/hooks/use-air-quality";
+import { useRecommendation } from "@/hooks/use-recommendation";
 import { useSavedProfile } from "@/hooks/use-saved-profile";
 import { findSample, type SampleProfile } from "@/lib/profile/samples";
 import type { HouseholdProfile } from "@/lib/profile/schema";
@@ -23,6 +25,10 @@ export function HomeScreen() {
   const householdRef = useRef<HTMLHeadingElement>(null);
 
   const sample = sampleId ? findSample(sampleId) : undefined;
+  // Advice uses the sample household, or the saved one (not while editing).
+  const activeProfile = sample?.profile ?? (editing ? null : saved.profile);
+  const adviceLocation = air.view.kind === "ok" ? air.view.data.location : null;
+  const advice = useRecommendation(adviceLocation, activeProfile);
 
   // Move keyboard / screen-reader focus to the banner when a sample opens.
   useEffect(() => {
@@ -128,6 +134,13 @@ export function HomeScreen() {
       <AirQualityPanel
         view={air.view}
         onLoad={(request) => void air.load(request)}
+      />
+
+      <AdvicePanel
+        state={advice.state}
+        hasProfile={activeProfile !== null}
+        hasAirQuality={adviceLocation !== null}
+        onRetry={advice.retry}
       />
 
       <section

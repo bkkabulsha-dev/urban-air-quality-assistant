@@ -1,5 +1,7 @@
 /** Browser-side calls to our own /api routes. No keys, no third-party calls. */
-import type { AqiResult, ResolvedLocation } from "@/lib/aqi/types";
+import type { AdviceResult } from "@/lib/advice/schema";
+import type { AqiResult, CategoryKey, ResolvedLocation } from "@/lib/aqi/types";
+import type { HouseholdProfile } from "@/lib/profile/schema";
 
 export interface ApiFailure {
   status: "error";
@@ -73,6 +75,51 @@ export async function fetchPlaces(
       message: messageFrom(json, "Place search failed. Please try again."),
     };
   } catch {
+    return { status: "error", message: NETWORK_MESSAGE };
+  }
+}
+
+export interface RecommendSuccess {
+  status: "ok";
+  advice: AdviceResult;
+  basedOn: {
+    aqi: number;
+    category: CategoryKey;
+    station: string;
+    source: string;
+    updatedAt: string;
+  };
+}
+
+export type RecommendOutcome =
+  RecommendSuccess | { status: "unavailable" | "error"; message: string };
+
+export async function fetchRecommendation(
+  location: ResolvedLocation,
+  profile: HouseholdProfile,
+  signal?: AbortSignal,
+): Promise<RecommendOutcome> {
+  try {
+    const response = await fetch("/api/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ location, profile }),
+      signal,
+    });
+    const json = await readJson(response);
+    if (response.ok && json && typeof json === "object" && "advice" in json) {
+      return json as RecommendSuccess;
+    }
+    return {
+      status: response.status === 503 ? "unavailable" : "error",
+      message: messageFrom(
+        json,
+        "Advice could not be loaded. Please try again.",
+      ),
+    };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
     return { status: "error", message: NETWORK_MESSAGE };
   }
 }

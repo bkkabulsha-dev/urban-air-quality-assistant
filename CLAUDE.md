@@ -27,7 +27,7 @@ in plain words.
    - Never use the `NEXT_PUBLIC_` prefix for a secret. The browser never calls
      the AQI APIs or the LLM directly; it goes through `/api/*` routes.
 4. **One AI adapter.** Every LLM call goes through one adapter
-   (`llm.generate(prompt, schema)` in `src/lib/llm/`). Gemini Flash is the
+   (`createLlm().generate({ system, prompt, schema })` in `src/lib/llm.ts`). Gemini Flash is the
    default. The provider and model come from `LLM_PROVIDER` and `LLM_MODEL`,
    so switching to Claude, DeepSeek or OpenAI needs no other code change.
    Validate every LLM reply with Zod: retry once, then show a rules-based
