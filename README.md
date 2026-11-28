@@ -90,7 +90,7 @@ suggestion.
    [Git](https://git-scm.com), then:
 
    ```bash
-   git clone https://github.com/<your-username>/urban-air-quality-assistant.git
+   git clone https://github.com/bkkabulsha-dev/urban-air-quality-assistant.git
    cd urban-air-quality-assistant
    npm install
    ```
