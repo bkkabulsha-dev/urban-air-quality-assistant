@@ -2,7 +2,61 @@
 import type { DayPart } from "@/lib/advice/facts";
 import type { AdviceResult } from "@/lib/advice/schema";
 import type { AqiResult, CategoryKey, ResolvedLocation } from "@/lib/aqi/types";
+import type { ChatAnswer, ChatTurn } from "@/lib/chat/schema";
 import type { HouseholdProfile } from "@/lib/profile/schema";
+
+export interface ChatSuccess {
+  status: "ok";
+  answer: ChatAnswer;
+  basedOn: {
+    aqi: number;
+    category: CategoryKey;
+    station: string;
+    source: string;
+    updatedAt: string;
+  };
+}
+
+export type ChatOutcome =
+  ChatSuccess | { status: "unavailable" | "error"; message: string };
+
+export async function fetchChat(
+  location: ResolvedLocation,
+  profile: HouseholdProfile,
+  messages: ChatTurn[],
+  signal?: AbortSignal,
+): Promise<ChatOutcome> {
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        location: {
+          latitude: location.latitude,
+          longitude: location.longitude,
+        },
+        profile,
+        messages,
+      }),
+      signal,
+    });
+    const json = await readJson(response);
+    if (response.ok && json && typeof json === "object" && "answer" in json) {
+      return json as ChatSuccess;
+    }
+    return {
+      status: response.status === 503 ? "unavailable" : "error",
+      message: messageFrom(
+        json,
+        "The answer could not be loaded. Please try again.",
+      ),
+    };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
+    return { status: "error", message: NETWORK_MESSAGE };
+  }
+}
 
 export interface ApiFailure {
   status: "error";

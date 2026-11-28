@@ -3,7 +3,7 @@ import { z } from "zod";
 import { profileSchema } from "@/lib/profile/schema";
 
 // Strip control characters and collapse spaces in free text.
-const cleanText = (max: number) =>
+export const cleanText = (max: number) =>
   z
     .string()
     .transform((s) =>

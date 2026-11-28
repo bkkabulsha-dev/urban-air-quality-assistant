@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { AdvicePanel } from "@/components/advice/advice-panel";
@@ -14,6 +15,17 @@ import { useSavedProfile } from "@/hooks/use-saved-profile";
 import { findSample, type SampleProfile } from "@/lib/profile/samples";
 import type { HouseholdProfile } from "@/lib/profile/schema";
 import { deleteProfile, saveProfile } from "@/lib/profile/storage";
+
+// The chat is loaded only when needed, to keep the first load fast.
+const ChatPanel = dynamic(
+  () => import("@/components/chat/chat-panel").then((m) => m.ChatPanel),
+  {
+    ssr: false,
+    loading: () => (
+      <p className="text-sm text-muted-foreground">Loading the assistant…</p>
+    ),
+  },
+);
 
 export function HomeScreen() {
   const air = useAirQuality();
@@ -141,6 +153,12 @@ export function HomeScreen() {
         hasProfile={activeProfile !== null}
         hasAirQuality={adviceLocation !== null}
         onRetry={advice.retry}
+      />
+
+      <ChatPanel
+        key={JSON.stringify([adviceLocation, activeProfile])}
+        location={adviceLocation}
+        profile={activeProfile}
       />
 
       <section

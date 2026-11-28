@@ -78,10 +78,11 @@ export function describeProfile(p: HouseholdProfile): string {
   ].join("\n");
 }
 
-export function buildUserPrompt(
-  facts: AdviceFacts,
-  profile: HouseholdProfile,
-): string {
+/**
+ * The live reading as text, shared by the advice prompt and the chat, so
+ * both use exactly the same facts.
+ */
+export function factsBlock(facts: AdviceFacts): string {
   const pollutants = facts.pollutants
     .map(
       (p) =>
@@ -89,12 +90,6 @@ export function buildUserPrompt(
     )
     .join("\n");
   const allowed = [...allowedNumbers(facts)].sort((a, b) => a - b).join(", ");
-  const minimums = baselineVerdicts(facts.aqi, profile)
-    .map(
-      (v) =>
-        `- group_type "${v.group_type}" (${v.group}, ${v.activity}): at least "${v.verdict}" (${VERDICT_LABELS[v.verdict]})`,
-    )
-    .join("\n");
 
   return `LIVE AIR QUALITY (from the app's server; do not change these values)
 - Location: ${facts.location}
@@ -109,7 +104,21 @@ ${pollutants}
 - Today is ${facts.date}; it is now ${facts.dayPart} in India.
 
 NAQI categories: 0-50 Good, 51-100 Satisfactory, 101-200 Moderate, 201-300 Poor, 301-400 Very Poor, 401-500 Severe.
-Allowed air-quality numbers: ${allowed}
+Allowed air-quality numbers: ${allowed}`;
+}
+
+export function buildUserPrompt(
+  facts: AdviceFacts,
+  profile: HouseholdProfile,
+): string {
+  const minimums = baselineVerdicts(facts.aqi, profile)
+    .map(
+      (v) =>
+        `- group_type "${v.group_type}" (${v.group}, ${v.activity}): at least "${v.verdict}" (${VERDICT_LABELS[v.verdict]})`,
+    )
+    .join("\n");
+
+  return `${factsBlock(facts)}
 
 HOUSEHOLD PROFILE
 ${describeProfile(profile)}

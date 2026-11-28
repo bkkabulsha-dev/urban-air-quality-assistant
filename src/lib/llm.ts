@@ -55,11 +55,20 @@ export class LlmError extends Error {
   }
 }
 
+/** One turn of a conversation. */
+export interface ChatMessage {
+  role: "user" | "assistant";
+  text: string;
+}
+
 export interface GenerateRequest<T> {
-  /** Fixed instructions. User-typed text must never be put here. */
+  /** Fixed instructions and server-built data. User-typed text never goes here. */
   system: string;
-  /** The facts and the task. */
-  prompt: string;
+  /**
+   * Either one prompt, or a conversation whose user turns carry the
+   * user's own text, kept apart from the system instructions.
+   */
+  prompt: string | ChatMessage[];
   schema: z.ZodType<T>;
   temperature?: number;
   maxOutputTokens?: number;
@@ -76,7 +85,7 @@ type FetchFn = typeof fetch;
 
 interface RawCall {
   system: string;
-  prompt: string;
+  messages: ChatMessage[];
   jsonSchema: Record<string, unknown>;
   temperature: number;
   maxOutputTokens: number;
@@ -205,7 +214,10 @@ const PROVIDERS: Record<LlmProvider, ProviderCall> = {
       { "x-goog-api-key": apiKey },
       {
         systemInstruction: { parts: [{ text: call.system }] },
-        contents: [{ role: "user", parts: [{ text: call.prompt }] }],
+        contents: call.messages.map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.text }],
+        })),
         generationConfig: {
           responseMimeType: "application/json",
           responseJsonSchema: call.jsonSchema,
@@ -246,7 +258,10 @@ const PROVIDERS: Record<LlmProvider, ProviderCall> = {
         max_tokens: call.maxOutputTokens,
         temperature: call.temperature,
         system: call.system + jsonInstruction(call.jsonSchema),
-        messages: [{ role: "user", content: call.prompt }],
+        messages: call.messages.map((m) => ({
+          role: m.role,
+          content: m.text,
+        })),
       },
     )) as { content?: { type: string; text?: string }[] };
     const text = json.content
@@ -287,7 +302,7 @@ async function chatCompletions(
           role: "system",
           content: call.system + jsonInstruction(call.jsonSchema),
         },
-        { role: "user", content: call.prompt },
+        ...call.messages.map((m) => ({ role: m.role, content: m.text })),
       ],
     },
   )) as { choices?: { message?: { content?: string } }[] };
@@ -344,7 +359,10 @@ export function createLlm(
       const text = await PROVIDERS[provider](
         {
           system: request.system,
-          prompt: request.prompt,
+          messages:
+            typeof request.prompt === "string"
+              ? [{ role: "user", text: request.prompt }]
+              : request.prompt,
           jsonSchema: toProviderJsonSchema(request.schema),
           temperature: request.temperature ?? 0.4,
           maxOutputTokens: request.maxOutputTokens ?? 8192,
