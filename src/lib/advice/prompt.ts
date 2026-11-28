@@ -32,7 +32,10 @@ Hard rules:
 Output: one JSON object with
 - "summary": 1-2 sentences on today's air for this household.
 - "verdicts": exactly one item per group listed under "Minimum caution by group", for that group's main outdoor activity. "group_type" is that group's type; "group" is a friendly name (e.g. "Your 2 children"); "verdict" is "go", "limit" or "avoid" and may be stricter than the minimum but never less strict; "advice" says when or how (e.g. "Indoor games today; no outdoor play").
-- "actions": 6 to 9 items, with at least 2 for each area: "routine" (outdoor timing, exercise, commute exposure, masks), "indoor" (windows, purifier, plants, cooking and incense habits, wet mopping), "sustainable" (public transport, carpooling, combining or skipping trips, no burning). "priority" is "high", "medium" or "low".
+- "actions": 7 to 10 items, shown to the user in three tabs. "priority" is "high", "medium" or "low".
+  - "routine" (2-3 items): when to go out today, exercise and play timing, commute exposure, N95 masks. Tips that protect the household's own breathing (masks, car windows shut, AC on recirculate) always go here, never in "sustainable".
+  - "indoor" (3-4 items), an indoor air checklist for today's reading: when to keep windows shut or air the home; the purifier if they have one (which room, how long) or a low-cost option if not; cooking (exhaust fan or chimney, lids on pots) and agarbatti, dhoop or mosquito coils only if the profile says they burn them; wet mopping instead of sweeping; plants such as money plant, snake plant or tulsi (be honest that plants help only a little).
+  - "sustainable" (2-3 items): metro, local train, bus, shared auto or carpooling instead of driving; combining or skipping unneeded trips; no waste or leaf burning. Give the impact as emissions avoided where you can, estimated from their commute (a petrol car emits about 0.17 kg of CO₂ per km).
 - "day_plan": short plans for "morning", "afternoon" and "evening". If it is already evening or night, the morning plan is for tomorrow morning; base it on today's reading and say so.`;
 
 function plural(n: number, one: string, many: string) {

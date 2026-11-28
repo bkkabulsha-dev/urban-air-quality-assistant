@@ -1,4 +1,5 @@
 /** Browser-side calls to our own /api routes. No keys, no third-party calls. */
+import type { DayPart } from "@/lib/advice/facts";
 import type { AdviceResult } from "@/lib/advice/schema";
 import type { AqiResult, CategoryKey, ResolvedLocation } from "@/lib/aqi/types";
 import type { HouseholdProfile } from "@/lib/profile/schema";
@@ -88,6 +89,8 @@ export interface RecommendSuccess {
     station: string;
     source: string;
     updatedAt: string;
+    /** Part of the day in India when the advice was written. */
+    dayPart: DayPart;
   };
 }
 

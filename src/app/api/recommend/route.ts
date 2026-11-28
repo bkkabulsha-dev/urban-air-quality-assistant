@@ -61,10 +61,8 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const advice = await getCachedRecommendation(
-    buildFacts(aqi, new Date()),
-    profile,
-  );
+  const facts = buildFacts(aqi, new Date());
+  const advice = await getCachedRecommendation(facts, profile);
 
   return Response.json(
     {
@@ -76,6 +74,7 @@ export async function POST(request: Request): Promise<Response> {
         station: aqi.station.name,
         source: aqi.source.name,
         updatedAt: aqi.updatedAt,
+        dayPart: facts.dayPart,
       },
     },
     { headers: { "Cache-Control": "private, no-store" } },

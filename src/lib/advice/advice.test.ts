@@ -240,6 +240,21 @@ describe("rules-based backup advice", () => {
   });
 });
 
+describe("recommendation format", () => {
+  it("needs at least two cards for each tab", () => {
+    expect(recommendationSchema.safeParse(aiReply()).success).toBe(true);
+    const oneRoutine = aiReply();
+    oneRoutine.actions = oneRoutine.actions.filter(
+      (a, i) => !(a.area === "routine" && i > 0),
+    );
+    const result = recommendationSchema.safeParse(oneRoutine);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((i) => i.message).join(" ")).toMatch(
+      /at least 2 "routine" actions/,
+    );
+  });
+});
+
 describe("getRecommendation", () => {
   it("returns AI advice when the first reply is valid", async () => {
     const llm = fakeLlm(aiReply());

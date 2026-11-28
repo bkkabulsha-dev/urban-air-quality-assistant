@@ -8,10 +8,9 @@ import type { RecommendationState } from "@/hooks/use-recommendation";
 import { categoryByKey } from "@/lib/aqi/naqi";
 import { formatIst } from "@/lib/format";
 
-import { ActionCard } from "./action-card";
+import { ActionTabs } from "./action-tabs";
+import { DayPlanStrip } from "./day-plan-strip";
 import { VerdictChips } from "./verdict-chips";
-
-const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
 
 export interface AdvicePanelProps {
   state: RecommendationState;
@@ -64,9 +63,6 @@ export function AdvicePanel({
   } else {
     const { advice, basedOn } = state.outcome;
     const rec = advice.recommendation;
-    const actions = [...rec.actions].sort(
-      (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority],
-    );
     body = (
       <div className="flex flex-col gap-5">
         {advice.source === "rules" && (
@@ -91,13 +87,12 @@ export function AdvicePanel({
 
         <div className="flex flex-col gap-2">
           <h3 className="text-base font-semibold">What to do today</h3>
-          <ul className="flex flex-col gap-3" aria-label="Recommended actions">
-            {actions.map((item, i) => (
-              <li key={`${item.area}-${i}`}>
-                <ActionCard item={item} />
-              </li>
-            ))}
-          </ul>
+          <ActionTabs key={rec.summary} actions={rec.actions} />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <h3 className="text-base font-semibold">Your day plan</h3>
+          <DayPlanStrip plan={rec.day_plan} now={basedOn.dayPart} />
         </div>
 
         <p className="flex items-start gap-2 text-xs text-muted-foreground">

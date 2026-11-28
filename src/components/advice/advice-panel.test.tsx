@@ -13,6 +13,7 @@ const basedOn: RecommendSuccess["basedOn"] = {
   station: "Talkatora Garden, Delhi - DPCC",
   source: "CPCB via data.gov.in",
   updatedAt: "2026-11-28T07:30:00.000Z",
+  dayPart: "afternoon",
 };
 
 function done(advice: RecommendSuccess["advice"]) {
@@ -39,10 +40,10 @@ describe("AdvicePanel", () => {
     expect(within(chips).getByText("Avoid")).toBeInTheDocument();
     expect(within(chips).getByText("Limit")).toBeInTheDocument();
 
-    const actions = screen.getByRole("list", { name: "Recommended actions" });
-    expect(within(actions).getAllByRole("article")).toHaveLength(3);
-    expect(within(actions).getAllByText("Why:")).toHaveLength(3);
-    expect(within(actions).getAllByText("Impact:")).toHaveLength(3);
+    const routine = screen.getByRole("list", { name: "Routine actions" });
+    expect(within(routine).getAllByRole("article")).toHaveLength(2);
+    expect(within(routine).getAllByText("Why:")).toHaveLength(2);
+    expect(within(routine).getAllByText("Impact:")).toHaveLength(2);
     expect(screen.getByText(/Written by Google Gemini/)).toHaveTextContent(
       /AQI 253 \(Poor\) at Talkatora Garden/,
     );
@@ -96,4 +97,76 @@ describe("AdvicePanel", () => {
       screen.getByRole("button", { name: "Try again" }),
     ).toBeInTheDocument();
   });
+
+  it("puts actions in Routine, Indoor and Sustainable tabs, each with why and impact", async () => {
+    const user = userEvent.setup();
+    render(<AdvicePanel {...props} state={done(aiAdvice)} />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "Routine, (2) cards",
+      "Indoor, (2) cards",
+      "Sustainable, (2) cards",
+    ]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+
+    await user.click(screen.getByRole("tab", { name: /Sustainable/ }));
+    const sustainable = screen.getByRole("list", {
+      name: "Sustainable actions",
+    });
+    expect(
+      within(sustainable).getByText("Take the metro."),
+    ).toBeInTheDocument();
+    expect(within(sustainable).getAllByText("Impact:")).toHaveLength(2);
+
+    // Keyboard: arrow keys move between tabs.
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: /Indoor/ })).toHaveFocus();
+  });
+
+  it("makes the indoor tab a checklist", async () => {
+    const user = userEvent.setup();
+    render(<AdvicePanel {...props} state={done(aiAdvice)} />);
+    await user.click(screen.getByRole("tab", { name: /Indoor/ }));
+    expect(screen.getByText(/0 of 2 done/)).toBeInTheDocument();
+    const boxes = screen.getAllByRole("checkbox", { name: "Done" });
+    expect(boxes).toHaveLength(2);
+    await user.click(boxes[0]);
+    expect(boxes[0]).toBeChecked();
+    expect(screen.getByText(/1 of 2 done/)).toBeInTheDocument();
+  });
+
+  it("shows the day plan strip and marks the current part of the day", () => {
+    render(<AdvicePanel {...props} state={done(aiAdvice)} />);
+    const plan = screen.getByRole("list", { name: "Day plan" });
+    const parts = within(plan).getAllByRole("listitem");
+    expect(parts).toHaveLength(3);
+    expect(parts[1]).toHaveAttribute("aria-current", "time");
+    expect(within(parts[1]).getByText("Now")).toBeInTheDocument();
+    expect(within(parts[0]).getByText("Morning")).toBeInTheDocument();
+    expect(within(parts[2]).getByText("Indoor games.")).toBeInTheDocument();
+  });
+
+  it("calls the morning plan tomorrow's once it is evening", () => {
+    render(
+      <AdvicePanel
+        {...props}
+        state={{
+          kind: "done",
+          outcome: {
+            status: "ok",
+            advice: aiAdvice,
+            basedOn: { ...basedOn, dayPart: "evening" },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText("Tomorrow morning")).toBeInTheDocument();
+  });
 });
+
+const aiAdvice: RecommendSuccess["advice"] = {
+  source: "ai",
+  provider: "Google Gemini",
+  model: "gemini-flash-latest",
+  recommendation: aiReply(),
+};

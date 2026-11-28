@@ -147,6 +147,16 @@ function routineActions(
       priority: "high",
     });
   }
+  if (actions.length < 2) {
+    actions.push({
+      area: "routine",
+      action: "Plan outdoor time for late morning or early afternoon.",
+      why: "In Indian cities, pollution usually peaks around sunrise and after sunset.",
+      impact:
+        "The same outing in a cleaner window means less smog breathed in.",
+      priority: bad ? "high" : "low",
+    });
+  }
   return actions;
 }
 
@@ -192,6 +202,24 @@ function indoorActions(
           priority: "medium",
         },
   ];
+  actions.push({
+    area: "indoor",
+    action:
+      "Run the kitchen exhaust fan or chimney while cooking, and use lids on pots.",
+    why: "Frying and tadka release fine particles that add to indoor pollution.",
+    impact: "Clears cooking smoke before it spreads through the home.",
+    priority: "medium",
+  });
+  if (has("indoor-plants")) {
+    actions.push({
+      area: "indoor",
+      action: "Wipe the leaves of your indoor plants with a damp cloth.",
+      why: "Dust on leaves settles back into the room when disturbed.",
+      impact:
+        "A small help for indoor air; plants never replace shut windows or a purifier.",
+      priority: "low",
+    });
+  }
   if (has("burns-incense")) {
     actions.push({
       area: "indoor",

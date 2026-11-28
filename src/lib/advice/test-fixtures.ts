@@ -87,6 +87,13 @@ export function aiReply(
         priority: "high",
       },
       {
+        area: "routine",
+        action: "Play indoor games after school.",
+        why: "Children breathe faster.",
+        impact: "Less smog for your children.",
+        priority: "medium",
+      },
+      {
         area: "indoor",
         action: "Keep windows shut.",
         why: "Smog gets in.",
@@ -94,11 +101,25 @@ export function aiReply(
         priority: "high",
       },
       {
+        area: "indoor",
+        action: "Wet-mop the floors.",
+        why: "Sweeping lifts dust.",
+        impact: "Less dust indoors.",
+        priority: "medium",
+      },
+      {
         area: "sustainable",
         action: "Take the metro.",
         why: "Less exhaust.",
         impact: "Avoids about 4 kg of CO₂.",
         priority: "medium",
+      },
+      {
+        area: "sustainable",
+        action: "Combine errands into one trip.",
+        why: "Fewer trips.",
+        impact: "Less local exhaust.",
+        priority: "low",
       },
     ],
     day_plan: {

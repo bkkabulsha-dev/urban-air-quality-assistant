@@ -21,6 +21,9 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
 
 export const PRIORITIES = ["high", "medium", "low"] as const;
 
+/** Each tab (Routine, Indoor, Sustainable) needs at least this many cards. */
+export const MIN_PER_AREA = 2;
+
 /** Who a verdict is for; lets the code enforce a minimum level of caution. */
 export const GROUP_TYPES = [
   "children",
@@ -76,11 +79,11 @@ export const recommendationSchema = z
   })
   .superRefine((rec, ctx) => {
     for (const area of ACTION_AREAS) {
-      if (!rec.actions.some((a) => a.area === area)) {
+      if (rec.actions.filter((a) => a.area === area).length < MIN_PER_AREA) {
         ctx.addIssue({
           code: "custom",
           path: ["actions"],
-          message: `include at least one "${area}" action`,
+          message: `include at least ${MIN_PER_AREA} "${area}" actions`,
         });
       }
     }
