@@ -4,6 +4,8 @@ A GenAI web app that reads **live AQI for any place in India** and gives each
 household **personalised actions for today**, each with a **reason (why)** and
 an **impact**. Built for PromptWars Virtual Challenge 6. Full spec: [PRD.md](PRD.md).
 
+**Live app: https://urban-air-quality-assistant-liard.vercel.app**
+
 **Problem.** Every winter, smog in Delhi, Noida, Mumbai and Kolkata hurts
 children and seniors most. People see an AQI number but don't know what to do.
 
